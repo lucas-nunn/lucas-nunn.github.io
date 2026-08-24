@@ -19,7 +19,8 @@ Agent-first project memory. Not for human consumption.
 
 | display | idx | Title | created | URL |
 |---------|-----|--------|---------|-----|
-| top | P03 | Beta-VAE Cortical Alignment | 2026-06-11 | https://github.com/lucas-nunn/PSM-NeuroAI-Final |
+| top | P04 | J-Space Brain Alignment | 2026-08 | https://github.com/lucas-nunn/natural-j-scenes |
+| mid | P03 | Beta-VAE Cortical Alignment | 2026-06-11 | https://github.com/lucas-nunn/PSM-NeuroAI-Final |
 | mid | P02 | Vision-Language Brain Alignment | 2026-05-31 | https://github.com/lucas-nunn/visuo_llm_ram_rescue |
 | bottom | P01 | Variational Vitro | 2026-04-26 | https://github.com/lucas-nunn/ai-sentience-scholars |
 
