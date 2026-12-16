@@ -1,0 +1,38 @@
+# GitHub Pages builds this site with Jekyll (3.x, GitHub's pinned version).
+# Writing: drop a markdown file into _posts/ named YYYY-MM-DD-slug.md.
+#          It is served at /writing/slug/ and listed at the top of the homepage feed.
+# Drafts:  put unfinished posts in _drafts/ (not published).
+
+title: Lucas Nunn
+url: https://lucasnunn.com
+description: Minds, brains, computers, contemplation, metta.
+
+markdown: kramdown
+kramdown:
+  input: GFM
+
+permalink: /writing/:title/
+
+# Project write-ups: _projects/slug.md -> /projects/slug/ (linked by hand from the homepage feed)
+collections:
+  projects:
+    output: true
+    permalink: /projects/:name/
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+  - scope:
+      path: ""
+      type: projects
+    values:
+      layout: post
+
+exclude:
+  - wiki/
+  - CNAME
+  - consciousness-perspective.md
+  - neuroconnectionist-perspective.md

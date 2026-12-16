@@ -1,3 +1,6 @@
+---
+# Front matter: lets Jekyll run Liquid here (posts loop in the feed). No layout.
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -147,6 +150,10 @@
     flex:1 1 auto;min-width:0;
     font-size:clamp(1.25rem,4.6vw,2.25rem);letter-spacing:-.015em;line-height:1.25;font-weight:500;color:var(--bone);
   }
+  .vrow .kind{
+    display:block;margin-top:.45rem;
+    font-size:.72rem;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--fog);
+  }
   /* Meta is hover-only chrome: hide it by default so mobile titles aren't squeezed left */
   .vrow .meta{
     display:none;
@@ -212,7 +219,7 @@
   <section class="id2" aria-label="About">
     <div class="avatar" role="img" aria-label="Portrait of Lucas Nunn"></div>
     <h1>Lucas Nunn</h1>
-    <p class="about">I'm interested in minds, brains, computers, contemplation, and metta. I study cognitive neuroscience at FU&nbsp;Berlin and work on neurofeedback at <a class="inline-link" href="https://neurosphere.io/" target="_blank" rel="noopener noreferrer">Neurosphere</a>.</p>
+    <p class="about">interested in minds, brains, computers, contemplation, and metta</p>
     <div class="id-meta">
       <nav class="socials" aria-label="Elsewhere">
         <a class="icon-link" href="https://x.com/lucas_nunn87730" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">
@@ -233,25 +240,24 @@
 
   <section class="feed" aria-label="Work">
     <div class="feed-list">
-      <a class="vrow" href="https://github.com/lucas-nunn/natural-j-scenes" target="_blank" rel="noopener noreferrer">
-        <span class="idx">P04</span>
-        <span class="big">J-Space Brain Alignment</span>
-        <span class="meta">GitHub ↗</span>
+      {%- comment -%} Posts from _posts/, newest first. W01 = oldest (chronological, like P0x). {%- endcomment -%}
+      {%- for post in site.posts -%}
+      {%- assign n = site.posts.size | minus: forloop.index0 %}
+      <a class="vrow vrow-post" href="{{ post.url | relative_url }}">
+        <span class="idx">W{% if n < 10 %}0{% endif %}{{ n }}</span>
+        <span class="big">{{ post.title }}<span class="kind">Essay · {{ post.date | date: "%b %Y" }}</span></span>
+        <span class="meta">Read →</span>
       </a>
-      <a class="vrow" href="https://github.com/lucas-nunn/PSM-NeuroAI-Final" target="_blank" rel="noopener noreferrer">
-        <span class="idx">P03</span>
-        <span class="big">Beta-VAE Cortical Alignment</span>
-        <span class="meta">GitHub ↗</span>
-      </a>
-      <a class="vrow" href="https://github.com/lucas-nunn/visuo_llm_ram_rescue" target="_blank" rel="noopener noreferrer">
+      {%- endfor %}
+      <a class="vrow" href="https://chapter-one-coffee.com" target="_blank" rel="noopener noreferrer">
         <span class="idx">P02</span>
-        <span class="big">Vision-Language Brain Alignment</span>
-        <span class="meta">GitHub ↗</span>
+        <span class="big">Chapter One Coffee<span class="kind">Project · Dec 2026</span></span>
+        <span class="meta">Visit ↗</span>
       </a>
-      <a class="vrow" href="https://github.com/lucas-nunn/ai-sentience-scholars" target="_blank" rel="noopener noreferrer">
+      <a class="vrow" href="{{ '/projects/neuroai-vibing/' | relative_url }}">
         <span class="idx">P01</span>
-        <span class="big">Variational Vitro</span>
-        <span class="meta">GitHub ↗</span>
+        <span class="big">NeuroAI vibing<span class="kind">Project · Sep 2026</span></span>
+        <span class="meta">Read →</span>
       </a>
     </div>
   </section>

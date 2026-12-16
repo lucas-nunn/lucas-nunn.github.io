@@ -1,0 +1,81 @@
+/* Long-form post styles. Color tokens mirror index.html :root — keep in sync. */
+:root{
+  --ink:#060505; --void:#0b0a09; --steel:#2a2521;
+  --ash:#7a726a; --fog:#c0b8ae; --bone:#efeae1;
+  --hair:rgba(192,184,174,.14); --glow:rgba(253,247,236,.07);
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:light){
+  :root{
+    --ink:#ece7df;--void:#e3ddd3;--steel:#b7ad9f;--ash:#8a8175;--fog:#4a443c;
+    --bone:#141210;--hair:rgba(20,16,12,.16);--glow:rgba(255,255,255,.45);
+  }
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--ink);color:var(--bone);
+  font-family:var(--mono);font-size:1rem;line-height:1.75;letter-spacing:.005em;
+  -webkit-font-smoothing:antialiased;
+}
+/* Static film grain + corner glow (cheap: tiled image, no viewport filter) */
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
+body::before{
+  background:radial-gradient(circle at 88% 6%,var(--glow),transparent 55%);
+}
+body::after{
+  opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+a{color:inherit}
+a:focus-visible{outline:1px solid var(--bone);outline-offset:4px}
+
+.post{
+  position:relative;z-index:1;
+  max-width:68ch;margin:0 auto;
+  padding:clamp(2rem,6vh,4rem) clamp(1.25rem,5vw,2rem) clamp(3rem,8vh,5rem);
+}
+.crumb,.crumb a{
+  font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ash);text-decoration:none;
+}
+.crumb a:hover,a.crumb:hover{color:var(--bone)}
+
+.post-head{margin:clamp(2.5rem,8vh,4.5rem) 0 clamp(2rem,5vh,3rem)}
+.label{margin:0 0 1rem;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ash)}
+h1{
+  margin:0;font-weight:600;letter-spacing:-.03em;line-height:1.08;
+  font-size:clamp(2rem,5.4vw,3.1rem);text-wrap:balance;
+}
+
+.prose > p:first-child{font-size:1.08em;color:var(--bone)}
+.prose p{margin:0 0 1.25em;color:color-mix(in srgb,var(--bone) 88%,var(--ink))}
+.prose em{font-style:italic}
+.prose h2{
+  margin:3.2em 0 1.4em;padding-top:1.2em;border-top:1px solid var(--hair);
+  font-size:.78rem;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--fog);
+}
+.prose h3{margin:2.2em 0 .6em;font-size:1.12rem;font-weight:600;letter-spacing:-.01em;color:var(--bone)}
+.prose h2 + h3{margin-top:0}
+.prose a{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--fog) 55%,transparent);text-underline-offset:.18em}
+.prose blockquote{margin:1.5em 0;padding-left:1.2em;border-left:2px solid var(--steel);color:var(--fog)}
+.prose img{max-width:100%;height:auto}
+.prose code{font-size:.92em;background:var(--void);padding:.1em .3em;border-radius:3px}
+
+/* kramdown footnotes */
+.prose sup{line-height:0}
+.prose a.footnote{text-decoration:none;color:var(--fog);font-size:.8em;padding:0 .1em}
+.prose a.footnote:hover{color:var(--bone)}
+.prose .footnotes{margin-top:3rem;font-size:.85rem;color:var(--fog)}
+.prose .footnotes hr{display:none}
+.prose .footnotes ol{margin:0;padding-left:1.4em}
+.prose .footnotes p{margin:0 0 .5em;color:var(--fog)}
+.prose a.reversefootnote{text-decoration:none;margin-left:.3em}
+
+.post-foot{
+  margin-top:4rem;padding-top:1.6rem;border-top:1px solid var(--hair);
+  display:flex;flex-direction:column;gap:1.4rem;color:var(--fog);font-size:.92rem;
+}
+.post-foot p{margin:0}
+.post-foot a[href^="mailto"]{color:var(--bone);text-underline-offset:.18em}
