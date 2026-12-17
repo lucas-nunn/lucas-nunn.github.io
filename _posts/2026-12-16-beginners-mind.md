@@ -8,7 +8,7 @@ A Neuralink patient can play GTA VI using a thousand neurons and a handful of me
 
 _In this post, I reflect on the state of neuroscience and AI, and the path forward for humanity. If anything resonates, feel free to contact me (and offer a PhD position)!_
 
-## Reflections on the future
+## Reflections on the Future
 
 ### You, I, We
 
@@ -24,7 +24,7 @@ The prevailing view in science is that reality is in some sense physical, made u
 
 The trouble is that consciousness science is pre-paradigmatic, and we simplistically rely on the fact that other humans are quite like ourselves to infer consciousness in them. The deflationary view is that as we learn more about consciousness, the hard problem will simply dissolve away. This is an act of faith.
 
-Take, for instance, the color-room thought experiment. Given that Alice knows everything there is to know about color, does she learn something new upon seeing it for the first time? Presumably she _experiences_ something new. Well, perhaps, but we don't know what that "everything" that she knows comprises! The point is that we don't yet know what the resolution to the hard problem will entail.
+Take, for instance, the color-room thought experiment. Given that Mary knows everything there is to know about color, does she learn something new upon seeing it for the first time? Presumably she _experiences_ something new. Well, perhaps, but we don't know what that "everything" that she knows comprises! The point is that we don't yet know what the resolution to the hard problem will entail.
 
 ### The AI Problem
 
@@ -54,7 +54,7 @@ What have we considered thus far? "_You_" doesn't exist. Consciousness and reali
 
 In some sense, this is the death of humanity. So how do we get there?
 
-## Life of an intern
+## Life of an Intern
 
 ### NeuroAI
 
@@ -86,7 +86,7 @@ Theories are developed in academia and scaled in industry. The critical field is
 
 This change is on the precipice, with some key use cases already demonstrated, and the separate revolution in AI pushing the Overton window. As a result, money is starting to pour in.
 
-## The future
+## The Future
 
 ### Posthumanism
 
