@@ -37,11 +37,11 @@ a:focus-visible{outline:1px solid var(--bone);outline-offset:4px}
   max-width:68ch;margin:0 auto;
   padding:clamp(2rem,6vh,4rem) clamp(1.25rem,5vw,2rem) clamp(3rem,8vh,5rem);
 }
-/* Full-width back bars (top + bottom), scrubbed by scroll: --p (0..1) is set by the
-   script in post.html = how much of the bar is on screen (lightly smoothed). The fill
-   carries its own inverted copy of the text and sweeps in from the right, so letters flip
-   exactly at the edge. Top bar starts full and empties as you scroll away; bottom bar
-   fills as it rises into view. No JS → plain bars (--p:0). */
+/* Full-width back bars (top + bottom). The top bar is static. The bottom bar is
+   scrubbed by scroll: --p (0..1) is set by the script in post.html = how much of the
+   bar is on screen (lightly smoothed). Its fill carries its own inverted copy of the
+   text and sweeps in from the right, so letters flip exactly at the edge, filling as
+   the bar rises into view. No JS → plain bar (--p:0). */
 .backbar{
   --p:0;
   position:relative;z-index:1;display:block;overflow:hidden;

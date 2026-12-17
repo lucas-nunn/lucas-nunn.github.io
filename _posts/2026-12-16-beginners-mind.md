@@ -14,7 +14,7 @@ _In this post, I reflect on the state of neuroscience and AI, and the path forwa
 
 What are you? A human? A person? A brain? A personality? An ego? A biography? Are you equivalent to the collection of physical material constituting your body? What if we replaced every atom in your body with an equivalent one? What if we did it one at a time? In what way are you the same person as the one you used to be? The child version of you is (presumably) no longer here, at least physically. Did they die? Are you similarly about to die, giving way to the future iteration of yourself? Are you concerned?
 
-It is quite clear that all of those entities exist, and that they are related in some very important ways. However, it is not clear what the word "I" adds to our understanding of the world when we equate it with any of them. It serves a self-referential function on behalf of the entity responsible for transmitting the pronoun. There is, however, no thing being referred to which exists beyond those that were already listed. This is, of course, quite obvious.[^pali]
+It is quite clear that all of those entities exist, and that they are related in some very important ways. However, it is not clear what the word "I" adds to our understanding of the world when we equate it with any of them. It serves a self-referential function on behalf of the entity responsible for transmitting the pronoun. There is, however, no thing being referred to which exists beyond those that were already listed. This is, of course, already known to be the case.[^pali]
 
 Where do they exist? This is called reality. They are also experienced. Where are they experienced? This is called consciousness. What is the relationship between reality and consciousness? That is the question.
 

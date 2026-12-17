@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="{{ '/assets/post.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 </head>
 <body>
-<a class="backbar backbar-top" href="{{ '/' | relative_url }}" aria-label="Lucas Nunn"><span class="backbar-inner"><span class="backbar-arrow">←</span><span class="backbar-label">Lucas Nunn</span></span><span class="backbar-fill" aria-hidden="true"><span class="backbar-inner"><span class="backbar-arrow">←</span><span class="backbar-label">Lucas Nunn</span></span></span></a>
+<a class="backbar backbar-top" href="{{ '/' | relative_url }}" aria-label="Lucas Nunn"><span class="backbar-inner"><span class="backbar-arrow">←</span><span class="backbar-label">Lucas Nunn</span></span></a>
 <main class="post">
 
   <header class="post-head">
@@ -53,10 +53,11 @@
 </main>
 <a class="backbar backbar-bottom" href="{{ '/' | relative_url }}" aria-label="Back home"><span class="backbar-inner"><span class="backbar-arrow">←</span><span class="backbar-label">Back home</span></span><span class="backbar-fill" aria-hidden="true"><span class="backbar-inner"><span class="backbar-arrow">←</span><span class="backbar-label">Back home</span></span></span></a>
 <script>
-// Back bars: fill = fraction of the bar on screen, eased toward target each frame
+// Bottom back bar: fill = fraction of the bar on screen, eased toward target each frame
 // (snaps with reduced motion). Drives the --p custom property read by post.css.
+// The top bar is static (no fill, no scrub).
 (function () {
-  var bars = [].slice.call(document.querySelectorAll('.backbar'));
+  var bars = [].slice.call(document.querySelectorAll('.backbar-bottom'));
   if (!bars.length) return;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var cur = bars.map(function () { return -1; });
