@@ -287,7 +287,7 @@
   var W = 0, H = 0, dpr = 1;
   var simW = 0, simH = 0;
   var U, V, U2, V2;
-  var bufCanvas, bufCtx, bW = 0, bH = 0;
+  var bW = 0, bH = 0;
   var paintImg = null;
   var glow = { x: 0.88, y: 0.12, tx: 0.88, ty: 0.12 };
   var ptr = { x: 0.5, y: 0.5 };
@@ -411,34 +411,62 @@
     }
   }
 
-  function sampleV(nx, ny) {
-    // Clamp — no toroidal wrap (field edges aren't seamless)
-    if (nx < 0) nx = 0; else if (nx > 1) nx = 1;
-    if (ny < 0) ny = 0; else if (ny > 1) ny = 1;
-    var x = nx * (simW - 1);
-    var y = ny * (simH - 1);
-    var x0 = Math.max(0, Math.min(simW - 2, x | 0));
-    var y0 = Math.max(0, Math.min(simH - 2, y | 0));
-    var fx = x - x0, fy = y - y0;
-    var i00 = idx(x0, y0), i10 = idx(x0 + 1, y0);
-    var i01 = idx(x0, y0 + 1), i11 = idx(x0 + 1, y0 + 1);
-    var a = V[i00] + (V[i10] - V[i00]) * fx;
-    var b = V[i01] + (V[i11] - V[i01]) * fx;
-    return a + (b - a) * fy;
+  // ---- Render path (perf rewrite 2026-12) -------------------------------------
+  // Same image as before; only cheaper to compute:
+  //  • canvas backing store = half-res buffer, CSS stretches it (no full-res drawImage)
+  //  • per-column / per-row lookup tables for sim sampling, diagonal and glow
+  //    (glow Gaussian is separable: exp(-(dx²+dy²)k) = exp(-dx²k)·exp(-dy²k))
+  //  • grain from an integer hash instead of Math.sin — sin() with ever-growing
+  //    frame-seeded arguments got slower the longer the page stayed open
+  //  • one 32-bit write per pixel; mouse-blob invert only tested inside its box
+  var LE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+  var img32 = null;
+  var lutKey = '';
+  var colNx, colDiag, colX0, colFx, colGlow;
+  var rowNy, rowDiag, rowY0, rowFy, rowGlow;
+
+  function buildLUT() {
+    var key = bW + 'x' + bH + ':' + simW + 'x' + simH;
+    if (key === lutKey) return;
+    lutKey = key;
+    colNx = new Float64Array(bW); colDiag = new Float64Array(bW);
+    colX0 = new Int32Array(bW); colFx = new Float64Array(bW); colGlow = new Float64Array(bW);
+    rowNy = new Float64Array(bH); rowDiag = new Float64Array(bH);
+    rowY0 = new Int32Array(bH); rowFy = new Float64Array(bH); rowGlow = new Float64Array(bH);
+    for (var x = 0; x < bW; x++) {
+      var nx = x / bW;
+      colNx[x] = nx;
+      colDiag[x] = 0.55 * nx;
+      if (simW > 1) {
+        var sx = nx * (simW - 1);
+        var x0 = Math.max(0, Math.min(simW - 2, sx | 0));
+        colX0[x] = x0; colFx[x] = sx - x0;
+      }
+    }
+    for (var y = 0; y < bH; y++) {
+      var ny = y / bH;
+      rowNy[y] = ny;
+      rowDiag[y] = 0.45 * (1 - ny);
+      if (simH > 1) {
+        var sy = ny * (simH - 1);
+        var y0 = Math.max(0, Math.min(simH - 2, sy | 0));
+        rowY0[y] = y0 * simW; rowFy[y] = sy - y0;
+      }
+    }
   }
 
   function ensureBuf() {
     bW = Math.max(2, (W / 2) | 0);
     bH = Math.max(2, (H / 2) | 0);
-    if (!bufCanvas) {
-      bufCanvas = document.createElement('canvas');
-      bufCtx = bufCanvas.getContext('2d', { alpha: false });
+    if (canvas.width !== bW || canvas.height !== bH) {
+      canvas.width = bW;
+      canvas.height = bH;
     }
-    if (bufCanvas.width !== bW || bufCanvas.height !== bH) {
-      bufCanvas.width = bW;
-      bufCanvas.height = bH;
-      paintImg = null;
+    if (!paintImg || paintImg.width !== bW || paintImg.height !== bH) {
+      paintImg = ctx.createImageData(bW, bH);
+      img32 = LE ? new Uint32Array(paintImg.data.buffer) : null;
     }
+    buildLUT();
   }
 
   function paintFast(usePattern) {
@@ -447,17 +475,16 @@
     glow.x += (glow.tx - glow.x) * 0.05;
     glow.y += (glow.ty - glow.y) * 0.05;
 
-    if (!paintImg || paintImg.width !== bW || paintImg.height !== bH) {
-      paintImg = bufCtx.createImageData(bW, bH);
-    }
     var d = paintImg.data;
     var gx = glow.x * bW;
     var gy = glow.y * bH;
     var invR2 = 1 / ((Math.hypot(bW, bH) * 0.55) * (Math.hypot(bW, bH) * 0.55));
+    for (var gxi = 0; gxi < bW; gxi++) { var ddx = gxi - gx; colGlow[gxi] = Math.exp(-(ddx * ddx) * invR2); }
+    for (var gyi = 0; gyi < bH; gyi++) { var ddy = gyi - gy; rowGlow[gyi] = Math.exp(-(ddy * ddy) * invR2); }
     // Discrete frame seed — re-randomize grain each frame (no spatial scroll)
     var frameId = (performance.now() * 0.06) | 0;
-    var useSim = usePattern && simReady && V;
-    // Invert the whole main mouse blob (paint-time only). Soft temporal + rim blend.
+    var frameSeed = Math.imul(frameId, 0x85ebca77);
+    var useSim = !!(usePattern && simReady && V);
     var mpx = ptr.x, mpy = ptr.y;
     // Match injection footprint (rad ~4 on ~160-wide sim ≈ 0.05 of screen)
     var blobR = 0.055;
@@ -467,34 +494,47 @@
     invertAmt += (invTarget - invertAmt) * 0.045;
     if (invertAmt < 0.002) invertAmt = 0;
     if (invertAmt > 0.998) invertAmt = 1;
+    // Pixel box that can contain the blob (exact circle test still applied inside)
+    var ibx0 = Math.floor((mpx - blobR) * bW) - 1, ibx1 = Math.ceil((mpx + blobR) * bW) + 1;
+    var iby0 = Math.floor((mpy - blobR) * bH) - 1, iby1 = Math.ceil((mpy + blobR) * bH) + 1;
+
+    // Live film grain on all devices; mobile skips RD structure only
+    var gAmt = useSim ? 0.11 : 0.12;
+    var gAmt2 = useSim ? 0.05 : 0.06;
+    var gAmt3 = useSim ? 0.015 : 0.03;
+    var VV = V, sw = simW;
 
     for (var y = 0; y < bH; y++) {
       var row = y * bW;
+      var ny = rowNy[y], rGlow = rowGlow[y], rDiag = rowDiag[y];
+      var y0 = rowY0[y], fy = rowFy[y];
+      var rowSeed = (Math.imul(y, 0x9e3779b1) ^ frameSeed) | 0;
+      var rowInBox = invertAmt > 0 && y >= iby0 && y <= iby1;
       for (var x = 0; x < bW; x++) {
-        var pi = (row + x) * 4;
-        var nx = x / bW, ny = y / bH;
-        var dx = x - gx, dy = y - gy;
-        var glowAmt = Math.exp(-(dx * dx + dy * dy) * invR2);
-        var diag = 0.55 * nx + 0.45 * (1 - ny);
+        var glowAmt = colGlow[x] * rGlow;
+        var diag = colDiag[x] + rDiag;
 
         var structure = 0;
         if (useSim) {
-          var v = sampleV(nx, ny);
+          var i00 = y0 + colX0[x];
+          var fx = colFx[x];
+          var a = VV[i00] + (VV[i00 + 1] - VV[i00]) * fx;
+          var b = VV[i00 + sw] + (VV[i00 + sw + 1] - VV[i00 + sw]) * fx;
+          var v = a + (b - a) * fy;
           var maze = v > 0.22 ? Math.min(1, (v - 0.22) / 0.5) : 0;
           var edge = maze * (1 - maze) * 4;
           structure = (maze * 0.58 + edge * 0.34) * Math.min(1.05, 0.55 + glowAmt * 0.55 + 0.3);
         }
 
-        // Hash-style grain: time is a seed, not a scroll offset along x
-        var h = Math.sin(x * 12.9898 + y * 78.233 + frameId * 127.1) * 43758.5453;
-        h = h - Math.floor(h);
-        var h2 = Math.sin(x * 39.346 + y * 11.135 + frameId * 91.7) * 23421.631;
-        h2 = h2 - Math.floor(h2);
-        var h3 = Math.sin((x * 0.71 + frameId) * 17.13 + y * 23.57) * 9123.4;
-        h3 = h3 - Math.floor(h3);
-        // Live film grain on all devices; mobile skips RD structure only
-        var gAmt = useSim ? 0.11 : 0.12;
-        var grain = (h - 0.5) * gAmt + (h2 - 0.5) * (useSim ? 0.05 : 0.06) + (h3 - 0.5) * (useSim ? 0.015 : 0.03);
+        // Integer hash (lowbias32) → three independent uniforms in [0,1)
+        var hs = (rowSeed + x) | 0;
+        hs ^= hs >>> 16; hs = Math.imul(hs, 0x7feb352d);
+        hs ^= hs >>> 15; hs = Math.imul(hs, 0x846ca68b);
+        hs ^= hs >>> 16;
+        var h = ((hs & 1023) + 0.5) * 0.0009765625;
+        var h2 = (((hs >>> 10) & 1023) + 0.5) * 0.0009765625;
+        var h3 = (((hs >>> 20) & 1023) + 0.5) * 0.0009765625;
+        var grain = (h - 0.5) * gAmt + (h2 - 0.5) * gAmt2 + (h3 - 0.5) * gAmt3;
 
         // Always normal field shading first
         var L;
@@ -505,20 +545,20 @@
         }
         if (L < 0) L = 0; else if (L > 1) L = 1;
 
-        var r, g, b;
+        var r, g, bb;
         if (light) {
           r = 105 + L * 145 - structure * 30;
           g = 100 + L * 140 - structure * 26;
-          b = 90 + L * 135 - structure * 20;
+          bb = 90 + L * 135 - structure * 20;
         } else {
           r = 5 + L * 250;
           g = 4 + L * 230;
-          b = 3 + L * 200;
+          bb = 3 + L * 200;
         }
 
         // Full main blob inverts; only outer ~30% of radius softens (no wide halo)
-        if (invertAmt > 0) {
-          var mdx = nx - mpx, mdy = ny - mpy;
+        if (rowInBox && x >= ibx0 && x <= ibx1) {
+          var mdx = colNx[x] - mpx, mdy = ny - mpy;
           var d2 = mdx * mdx + mdy * mdy;
           if (d2 <= blobR2) {
             var u = Math.sqrt(d2) / blobR; // 0 center → 1 rim
@@ -533,27 +573,29 @@
             var w = cover * invertAmt;
             r = r * (1 - w) + (255 - r) * w;
             g = g * (1 - w) + (255 - g) * w;
-            b = b * (1 - w) + (255 - b) * w;
+            bb = bb * (1 - w) + (255 - bb) * w;
           }
         }
 
-        d[pi] = r < 0 ? 0 : r > 255 ? 255 : r | 0;
-        d[pi + 1] = g < 0 ? 0 : g > 255 ? 255 : g | 0;
-        d[pi + 2] = b < 0 ? 0 : b > 255 ? 255 : b | 0;
-        d[pi + 3] = 255;
+        var ri = r < 0 ? 0 : r > 255 ? 255 : r | 0;
+        var gi = g < 0 ? 0 : g > 255 ? 255 : g | 0;
+        var bi = bb < 0 ? 0 : bb > 255 ? 255 : bb | 0;
+        if (img32) {
+          img32[row + x] = 0xff000000 | (bi << 16) | (gi << 8) | ri;
+        } else {
+          var pi = (row + x) * 4;
+          d[pi] = ri; d[pi + 1] = gi; d[pi + 2] = bi; d[pi + 3] = 255;
+        }
       }
     }
-    bufCtx.putImageData(paintImg, 0, 0);
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(bufCanvas, 0, 0, W, H);
+    ctx.putImageData(paintImg, 0, 0);
   }
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     W = Math.max(2, Math.round(innerWidth * dpr));
     H = Math.max(2, Math.round(innerHeight * dpr));
-    canvas.width = W;
-    canvas.height = H;
+    // Backing store is set to the half-res buffer in ensureBuf(); CSS stretches it.
 
     if (isDesktop()) {
       var aspect = W / H;
@@ -602,10 +644,19 @@
   }
   bindInvertHover();
 
+  // Fixed tick rate: the sim, stirring, easing and grain all advance once per tick,
+  // so the animation's speed no longer depends on how fast the device can render.
+  // Use a divisor of 60 (15 / 20 / 30 / 60) so ticks land evenly on 60/120 Hz displays.
+  var TICK_HZ = 30;
+  var lastTick = -1e9;
+
   function frame(now) {
     if (!running) return;
     requestAnimationFrame(frame);
     if (document.hidden) return;
+    var tickMs = 1000 / TICK_HZ;
+    if (now - lastTick < tickMs - 2) return; // 2 ms slack absorbs rAF jitter
+    lastTick = now - lastTick > tickMs * 3 ? now : lastTick + tickMs;
     if (isDesktop()) {
       var time = (now - t0) * 0.001;
       stirField(time);

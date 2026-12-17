@@ -14,7 +14,7 @@ Agent-first project memory. Not for human consumption.
 |----|--------|--------|
 | bg-2026-07 | Grainy / dynamical-systems background redesign | **shipped** Turing grain + mouse on live site |
 | layout-2026-07 | Identity icons + scrollable projects feed | shipped (filters deferred) |
-| writing-2026-12 | Jekyll posts + W0n feed rows | built + verified locally, not yet committed |
+| writing-2026-12 | Jekyll posts + W0n feed rows + projects collection | **shipped** 036ecf5 (2026-12-16), Pages build green, live URLs 200, /wiki/ now 404 |
 
 ## Projects feed (newest → oldest visually; idx = chrono age)
 
@@ -35,6 +35,15 @@ Agent-first project memory. Not for human consumption.
 - Display titles are human-readable (not raw repo names); README H1 used when clear
 - About (2026-12-16, user request): bio is now exactly "interested in minds, brains, computers, contemplation, and metta" (lowercase start, no "I'm", no trailing period — intentional, user request) — the FU Berlin / Neurosphere sentence and its link were removed. ⚠ SUPERSEDES earlier note that "Neurosphere" links to https://neurosphere.io/. `<meta name=description>` / `og:description` still mention FU Berlin + Neurosphere (left as-is pending user decision).
 - Mobile projects: `.meta` is `display:none` by default (only shown on fine-pointer hover) so invisible "GitHub ↗" no longer squeezes titles left; `.big` is `flex:1;min-width:0` and wraps
+
+## Background perf rewrite (2026-12-16, uncommitted; TICK_HZ = 30 chosen by user)
+
+- **Problem (user: "laggy on Firefox"):** measured in a deterministic node harness at 1080p/dpr1.5 (1440×810 buffer): old render ≈ 60 ms/frame fresh, ≈ 234 ms/frame after 30 min uptime (60 fps budget = 16.7 ms). Causes, by size: (1) grain hash used 3× `Math.sin` per pixel with frame-seeded args that grow with uptime → large-argument range reduction gets slow (worse in Firefox/fdlibm), lag grows over time; (2) per-pixel `exp` + bilinear sim sampling + divisions; (3) extra full-res canvas + `drawImage` each frame.
+- **Fix (render path only; sim/seed/stir code untouched):** canvas backing store = half-res buffer (CSS stretches; no bufCanvas/drawImage); per-column/row LUTs for sim sampling, diag, glow (Gaussian separable); integer hash (lowbias32 → 3×10-bit uniforms) replaces sin hash; Uint32 pixel writes; invert-blob test limited to its bounding box. New ≈ 9.4 ms/frame, constant over uptime (V8).
+- **Equivalence evidence:** with grain zeroed, old vs new output **bit-identical** (maxΔ=0, 0 px differ) over 45 frames × {desktop, mobile} × {dark, light} incl. pointer move + invert blob (~10.5k px affected, verified exercised). Grain stats identical (sd 8.79 dark / 5.11 light desktop; ~96% of px change per frame both). Only change by design: grain RNG values (statistically same white noise).
+- **Speed coupling discovered:** sim steps, stirring, glow/invert easing and grain are all **per rendered frame** → faster rendering = faster-evolving animation. Old effective rate is whatever the device managed (≈17 fps in Claude pane at 1440×900; lower in Firefox). Added `TICK_HZ` (default 30, use divisors of 60) gating the whole update; per-tick output identical to old per-frame output. In-pane result: old 17 fps / 72% janky frames; new@30 60 fps / 0% janky.
+- **Validation tooling (scratchpad, ephemeral):** `scratchpad/bgtest/harness.mjs` (stub DOM, seeded Math.random, fixed clock, captures putImageData) + `compare.mjs old.html new.html` (diff/grain/timing). A/B page `scratchpad/ab/` served by launch config `bg-ab` on :4100 — OLD vs NEW at 15/20/30/60 ticks/s, keys 0–4, HUD shows browser fps/p95/jank.
+- **Decision (2026-12-16):** user chose TICK_HZ = 30 after A/B. Next: commit + push when user asks.
 
 ## Writing / posts (added 2026-12-16)
 

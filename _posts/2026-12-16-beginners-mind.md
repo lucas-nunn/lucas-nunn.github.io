@@ -6,7 +6,7 @@ description: "Reflections on the state of neuroscience and AI, and the path forw
 
 A Neuralink patient can play GTA VI using a few thousand neurons and a handful of metal wires in their brain. LLM coding agents are able to one-shot compelling video games, not so unlike GTA, and bulldoze fundamental math problems. The general public is increasingly aware of (realistic) concerns regarding mass unemployment, a crisis of meaning, and extinction. Consciousness may soon arise synthetically, coupled to vast, alien intellects, nevertheless subject to control by techno-augmented ape metaorganisms. This is the ground upon which a student of neuroscience walks today.
 
-*In this blog, I reflect on the state of neuroscience and AI, and the path forward for humanity. If anything resonates, feel free to contact me (and offer a PhD position)!*
+_In this blog, I reflect on the state of neuroscience and AI, and the path forward for humanity. If anything resonates, feel free to contact me (and offer a PhD position)!_
 
 ## Reflections on the future
 
@@ -24,7 +24,7 @@ The prevailing view in science is that reality is in some sense physical, made u
 
 The trouble is that consciousness science is pre-paradigmatic, and we simplistically rely on the fact that other humans are quite like ourselves to infer consciousness in them. The deflationary view is that as we learn more about consciousness, the hard problem will simply dissolve away. This is an act of faith.
 
-Take for instance the color-room thought experiment. Given that Alice knows everything there is to know about color, does she learn something new upon seeing it for the first time? Presumably she *experiences* something new. Well, perhaps, but we don't know what that "everything" that she knows comprises! The point is that we don't yet know what the resolution to the hard problem will entail.
+Take for instance the color-room thought experiment. Given that Alice knows everything there is to know about color, does she learn something new upon seeing it for the first time? Presumably she _experiences_ something new. Well, perhaps, but we don't know what that "everything" that she knows comprises! The point is that we don't yet know what the resolution to the hard problem will entail.
 
 ### The AI Problem
 
@@ -50,7 +50,7 @@ So what is the nature of consciousness, of the universe, of reality? Whatever th
 
 ### Ego Death
 
-What have we considered thus far? *You* don't exist. Consciousness and reality are hard. New beings are forming, and our individual constituency is decreasing. As we merge we will become something new.
+What have we considered thus far? _You_ don't exist. Consciousness and reality are hard. New beings are forming, and our individual constituency is decreasing. As we merge we will become something new.
 
 In some sense, this is the death of humanity. So how do we get there?
 
@@ -60,13 +60,13 @@ In some sense, this is the death of humanity. So how do we get there?
 
 The first thing I have learned since starting an internship in neuroconnectionism (AKA NeuroAI / cognitive computational neuroscience) is that the methods work. The second thing is how little data we have.
 
-The gold standard of the field, the Natural Scenes Dataset, comprises brain responses from 8 subjects to 70K photos. From it one can reconstruct the images subjects have seen - real life mind reading. And yet, the dataset is simultaneously monstrous and pathetic.
+The gold standard of the field, the Natural Scenes Dataset, comprises brain responses from 8 subjects to 70K photos. From it one can reconstruct the images subjects have seen - real life mind reading. And yet, the dataset is simultaneously monstrously large and pathetically small.
 
-Neuralink has translated years of academic research into leading clinical trials. Patients can control their devices, unlocking a cyber embodiment already amounting to a rebirth. With just a handful of people, they likely have the largest human electrophysiological datasets to date.
+Neuralink has translated years of academic research into leading clinical trials, in which patients are reborn into cyber embodiments. With just a handful of people, they likely already have the largest human electrophysiological datasets in the world.
 
 ### Biophysical Models
 
-In my thesis I will work on biophysical whole-brain models. While such models can't perform any real tasks, they can recapitulate time-resolved, state-based brain activity. Neuroconnectionist models, conversely, tend to capture stimulus-based brain responses.
+In my thesis I will work on biophysical whole-brain models. While such models can't perform any real tasks, they recapitulate time-resolved, state-based brain activity. Neuroconnectionist models, conversely, tend to capture stimulus-based brain responses.
 
 This is important because we want to study mental states, not just sensory processing. How would one model depression? Boundless love? Tripping balls? It remains quite tricky at the moment, so we are stuck with coarse-grained characterizations of the corresponding brain activity.
 
@@ -94,4 +94,4 @@ Rather than identifying with our egos and the prototypical human form, we can in
 
 The answers, which are all online,[^tao] lie in letting go.
 
-[^tao]: Laozi, *Tao Te Ching*, trans. James Legge (1891). Free online at [Project Gutenberg](https://www.gutenberg.org/ebooks/216).
+[^tao]: Laozi, _Tao Te Ching_, trans. James Legge (1891). Free online at [Project Gutenberg](https://www.gutenberg.org/ebooks/216).
