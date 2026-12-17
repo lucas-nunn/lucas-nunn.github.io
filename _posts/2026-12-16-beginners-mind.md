@@ -4,7 +4,7 @@ date: 2026-12-16
 description: "Reflections on the state of neuroscience and AI, and the path forward for humanity."
 ---
 
-A Neuralink patient can play GTA VI using a few thousand neurons and a handful of metal wires in their brain. LLM coding agents are able to one-shot compelling video games, not so unlike GTA, and bulldoze fundamental math problems. The general public is increasingly aware of (realistic) concerns regarding mass unemployment, a crisis of meaning, and extinction. Consciousness may soon arise synthetically, coupled to vast, alien intellects, nevertheless subject to control by techno-augmented ape metaorganisms. This is the ground upon which a student of neuroscience walks today.
+A Neuralink patient can play GTA VI using a thousand neurons and a handful of metal wires in their brain. LLM coding agents are able to one-shot compelling video games, not so unlike GTA, and bulldoze fundamental math problems. The general public is increasingly aware of (realistic) concerns regarding mass unemployment, a crisis of meaning, and extinction. Consciousness may soon arise synthetically, coupled to vast, alien intellects, nevertheless subject to control by techno-augmented ape metaorganisms. This is the ground upon which a student of neuroscience walks today.
 
 _In this post, I reflect on the state of neuroscience and AI, and the path forward for humanity. If anything resonates, feel free to contact me (and offer a PhD position)!_
 
