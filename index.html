@@ -96,7 +96,7 @@
 
   .avatar{
     background:var(--face) center/cover;border-radius:50%;border:1px solid var(--hair);
-    filter:grayscale(1) contrast(1.04) brightness(1.02);transition:filter .55s ease;
+    filter:grayscale(1) contrast(1.04) brightness(1.02);
     flex:none;width:clamp(132px,38vw,168px);aspect-ratio:1;
   }
 
@@ -164,7 +164,6 @@
   /* Hover affordances only on fine pointers (not touch/mobile).
      Socials/email: no underline or chrome — bg blob invert is the feedback. */
   @media (hover:hover) and (pointer:fine){
-    .avatar:hover{filter:none}
     .vrow .meta{display:block}
     .vrow:hover .meta{opacity:1;transform:none}
   }
