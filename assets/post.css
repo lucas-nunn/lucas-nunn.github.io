@@ -37,12 +37,32 @@ a:focus-visible{outline:1px solid var(--bone);outline-offset:4px}
   max-width:68ch;margin:0 auto;
   padding:clamp(2rem,6vh,4rem) clamp(1.25rem,5vw,2rem) clamp(3rem,8vh,5rem);
 }
-.crumb,.crumb a{
-  font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ash);text-decoration:none;
+/* Full-width back bars (top + bottom), scrubbed by scroll: --p (0..1) is set by the
+   script in post.html = how much of the bar is on screen (lightly smoothed). The fill
+   carries its own inverted copy of the text and sweeps in from the right, so letters flip
+   exactly at the edge. Top bar starts full and empties as you scroll away; bottom bar
+   fills as it rises into view. No JS → plain bars (--p:0). */
+.backbar{
+  --p:0;
+  position:relative;z-index:1;display:block;overflow:hidden;
+  font-size:clamp(1.5rem,5vw,3.2rem);font-weight:600;letter-spacing:-.03em;line-height:1;
+  color:var(--bone);text-decoration:none;
+  border-bottom:1px solid var(--hair);
 }
-.crumb a:hover,a.crumb:hover{color:var(--bone)}
+.backbar-bottom{border-bottom:0;border-top:1px solid var(--hair)}
+.backbar-inner{
+  display:flex;align-items:center;gap:.6em;
+  padding:clamp(1.3rem,4vh,2.3rem) clamp(1.25rem,6vw,4.5rem);
+}
+.backbar-fill{
+  position:absolute;inset:0;background:var(--bone);color:var(--ink);text-shadow:none;
+  clip-path:inset(0 0 0 calc((1 - var(--p)) * 100%));
+}
+.backbar-arrow{display:inline-block;transform:translateX(calc(var(--p) * -.35em))}
+.backbar-label{display:inline-block;transform:translateX(calc(var(--p) * -.12em))}
+.backbar:focus-visible{outline:2px solid var(--fog);outline-offset:-6px}
 
-.post-head{margin:clamp(2.5rem,8vh,4.5rem) 0 clamp(2rem,5vh,3rem)}
+.post-head{margin:clamp(1rem,4vh,2.5rem) 0 clamp(2rem,5vh,3rem)}
 .label{margin:0 0 1rem;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ash)}
 h1{
   margin:0;font-weight:600;letter-spacing:-.03em;line-height:1.08;
@@ -79,3 +99,4 @@ h1{
 }
 .post-foot p{margin:0}
 .post-foot a[href^="mailto"]{color:var(--bone);text-underline-offset:.18em}
+

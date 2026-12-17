@@ -28,11 +28,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ '/assets/post.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/post.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 </head>
 <body>
+<a class="backbar backbar-top" href="{{ '/' | relative_url }}" aria-label="Lucas Nunn"><span class="backbar-inner"><span class="backbar-arrow">←</span><span class="backbar-label">Lucas Nunn</span></span><span class="backbar-fill" aria-hidden="true"><span class="backbar-inner"><span class="backbar-arrow">←</span><span class="backbar-label">Lucas Nunn</span></span></span></a>
 <main class="post">
-  <nav class="crumb"><a href="{{ '/' | relative_url }}">← Lucas Nunn</a></nav>
 
   <header class="post-head">
     {%- if page.collection == "posts" %}
@@ -49,8 +49,40 @@
 
   <footer class="post-foot">
     <p>Thoughts, disagreements, PhD positions: <a href="mailto:me@lucasnunn.com">me@lucasnunn.com</a></p>
-    <a class="crumb" href="{{ '/' | relative_url }}">← Back home</a>
   </footer>
 </main>
+<a class="backbar backbar-bottom" href="{{ '/' | relative_url }}" aria-label="Back home"><span class="backbar-inner"><span class="backbar-arrow">←</span><span class="backbar-label">Back home</span></span><span class="backbar-fill" aria-hidden="true"><span class="backbar-inner"><span class="backbar-arrow">←</span><span class="backbar-label">Back home</span></span></span></a>
+<script>
+// Back bars: fill = fraction of the bar on screen, eased toward target each frame
+// (snaps with reduced motion). Drives the --p custom property read by post.css.
+(function () {
+  var bars = [].slice.call(document.querySelectorAll('.backbar'));
+  if (!bars.length) return;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cur = bars.map(function () { return -1; });
+  var raf = 0;
+  function target(el) {
+    var r = el.getBoundingClientRect();
+    var vis = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    var t = vis / (r.height || 1);
+    return t > 0.99 ? 1 : t < 0.01 ? 0 : t; // snap ends (sub-pixel layout leaves slivers)
+  }
+  function tick() {
+    raf = 0;
+    var again = false;
+    for (var i = 0; i < bars.length; i++) {
+      var t = target(bars[i]), c = cur[i];
+      if (c < 0 || reduce) c = t;
+      else { c += (t - c) * 0.2; if (Math.abs(t - c) < 0.002) c = t; else again = true; }
+      if (c !== cur[i]) { cur[i] = c; bars[i].style.setProperty('--p', c.toFixed(4)); }
+    }
+    if (again) raf = requestAnimationFrame(tick);
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', kick);
+  kick();
+})();
+</script>
 </body>
 </html>
