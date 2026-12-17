@@ -88,6 +88,8 @@ This change is on the precipice, with some key use cases already demonstrated, a
 
 ## The future
 
+### Posthumanism
+
 AI will advance, science will expand on all fronts, and we will achieve progressively finer control over our bodies and minds. Humans will integrate with technology and with one another more and more tightly. We will augment ourselves on cellular, computational, genetic, and atomic levels. Eventually, the boundary between humans and the emergent systems they compose may become blurred. It will become increasingly difficult to say what exactly a human is, and the definition may change over time. This would already constitute the death of the species as we know it, and the birth of something new. Within this view lies the resolution to the problem of alignment.
 
 Rather than identifying with our egos and the prototypical human form, we can instead identify with the emergent technological superorganisms forming in real time. These will not simply die or be replaced, but will change, grow, and adapt, much like life itself.
