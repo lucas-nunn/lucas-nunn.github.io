@@ -36,3 +36,8 @@ exclude:
   - CNAME
   - consciousness-perspective.md
   - neuroconnectionist-perspective.md
+  - Gemfile
+  - Gemfile.lock
+  - vercel.json
+  - vendor/
+  - scripts/
