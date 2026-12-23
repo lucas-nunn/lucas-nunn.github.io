@@ -40,3 +40,4 @@ exclude:
   - Gemfile.lock
   - vercel.json
   - vendor/
+  - scripts/

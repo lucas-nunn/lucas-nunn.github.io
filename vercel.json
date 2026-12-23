@@ -1,5 +1,5 @@
 {
-  "installCommand": "bundle install",
-  "buildCommand": "bundle exec jekyll build",
+  "installCommand": "sh scripts/build-jekyll.sh",
+  "buildCommand": "sh scripts/build-jekyll.sh",
   "outputDirectory": "_site"
 }
