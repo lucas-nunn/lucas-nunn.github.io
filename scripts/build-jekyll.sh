@@ -1,8 +1,9 @@
 #!/bin/sh
 # Install the locked Jekyll gems and build the site.
-# The publish host runs the build with GEM_HOME set to vendor/bundle/ruby/<patch>,
-# while Bundler installs into vendor/bundle/ruby/<api version>. This script sets
-# both paths itself so `jekyll build` can find the gems.
+# The publish host runs this script for both install and build. The first run
+# writes a Bundler wrapper into vendor/bin. That wrapper treats the version
+# switch _2.5.23_ as a command name, so the second run must call the Bundler
+# executable that gem install wrote, by absolute path.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -17,9 +18,14 @@ if ! gem list -i bundler -v 2.5.23 >/dev/null 2>&1; then
   gem install bundler -v 2.5.23 --no-document
 fi
 
-export PATH="$PWD/vendor/bin:$gem_home/bin:$PATH"
+bundler="$gem_home/bin/bundle"
+if [ ! -x "$bundler" ]; then
+  echo "bundler 2.5.23 executable missing at $bundler" >&2
+  exit 1
+fi
 
-bundle _2.5.23_ config set --local path vendor/bundle
-bundle _2.5.23_ config set --local bin vendor/bin
-bundle _2.5.23_ install
-bundle _2.5.23_ exec jekyll build
+export PATH="$gem_home/bin:$PATH"
+
+"$bundler" _2.5.23_ config set --local path vendor/bundle
+"$bundler" _2.5.23_ install
+"$bundler" _2.5.23_ exec jekyll build
