@@ -4,6 +4,10 @@ date: 2026-12-16
 description: "Reflections on the state of neuroscience and AI, and the path forward for humanity."
 ---
 
+> One conversation centered on the ever accelerating progress of technology and changes in the mode of human life, which gives the appearance of approaching some essential singularity in the history of the race beyond which human affairs, as we know them, could not continue.
+>
+> — Stanislaw Ulam, recalling a conversation with John von Neumann, in "[Tribute to John von Neumann](https://projecteuclid.org/download/pdf_1/euclid.bams/1183522369)" (1958)
+
 A Neuralink patient can play GTA VI using a thousand neurons and a handful of metal wires in their brain. LLM coding agents are able to one-shot compelling video games, not so unlike GTA, and bulldoze fundamental math problems. The general public is increasingly aware of (realistic) concerns regarding mass unemployment, a crisis of meaning, and extinction. Consciousness may soon arise synthetically, coupled to vast, alien intellects, nevertheless subject to control by techno-augmented ape metaorganisms. This is the ground upon which a student of neuroscience walks today.
 
 _In this post, I reflect on the state of neuroscience and AI, and the path forward for humanity. If anything resonates, feel free to contact me (and offer a PhD position)!_
