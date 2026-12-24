@@ -290,6 +290,10 @@
   var paintImg = null;
   var glow = { x: 0.88, y: 0.12, tx: 0.88, ty: 0.12 };
   var ptr = { x: 0.5, y: 0.5 };
+  // Hovered clickable: chemical is injected along a ring just outside its shape,
+  // traced around from where the cursor entered (s0 = start as a fraction of the ring)
+  var hover = { el: null, r: 0, t0: 0, s0: -1 };
+  var hoverCells = new Int32Array(0), hoverN = 0;
   var t0 = performance.now();
   var simReady = false;
 
@@ -358,8 +362,9 @@
         U2[idx(0, yb)] = U2[idx(1, yb)]; V2[idx(0, yb)] = V2[idx(1, yb)];
         U2[idx(simW - 1, yb)] = U2[idx(simW - 2, yb)]; V2[idx(simW - 1, yb)] = V2[idx(simW - 2, yb)];
       }
-      if (mouseOn) {
-        // Injection never changes for invert — pattern stays the same; only paint polarity flips
+      if (mouseOn && !hover.el) {
+        // Injection never changes for invert — pattern stays the same; only paint polarity flips.
+        // While a clickable is hovered, its outline takes over from the cursor (below).
         var bx = (ptr.x * (simW - 1)) | 0;
         var by = (ptr.y * (simH - 1)) | 0;
         var rad = 4;
@@ -371,6 +376,13 @@
               U2[mi] = Math.max(0, U2[mi] * 0.7);
             }
           }
+        }
+      }
+      if (mouseOn) {
+        for (var hc = 0; hc < hoverN; hc++) {
+          var hi = hoverCells[hc];
+          V2[hi] = Math.min(1, V2[hi] * 0.5 + 0.55);
+          U2[hi] = Math.max(0, U2[hi] * 0.7);
         }
       }
       var tU = U; U = U2; U2 = tU;
@@ -408,6 +420,57 @@
       V[ji] = Math.min(1, V[ji] + 0.28);
       U[ji] = Math.max(0, U[ji] * 0.45);
     }
+  }
+
+  // Rebuild the hovered element's outline in sim cells (once per tick: the feed can scroll).
+  // Ring = the element's box grown by ~1 cell, with its own corner radius (icons → circles).
+  function updateHoverCells(now) {
+    hoverN = 0;
+    if (!hover.el || !mouseOn || !simReady) return;
+    var rc = hover.el.getBoundingClientRect();
+    var vw = Math.max(1, innerWidth), vh = Math.max(1, innerHeight);
+    var cell = vw / (simW - 1);
+    // Small targets (icons, email) get a wider gap so the ring reads as an outline, not a halo
+    var pad = cell * (Math.min(rc.width, rc.height) < cell * 9 ? 2.4 : 1.2);
+    var x0 = rc.left - pad, y0 = rc.top - pad, x1 = rc.right + pad, y1 = rc.bottom + pad;
+    var r = Math.max(0, Math.min(hover.r + pad, (x1 - x0) / 2, (y1 - y0) / 2));
+    var sw = x1 - x0 - 2 * r, sh = y1 - y0 - 2 * r, q = Math.PI * r / 2;
+    // Clockwise from the top-left end of the top edge: edge, corner, edge, corner…
+    var segs = [sw, q, sh, q, sw, q, sh, q];
+    var L = 2 * (sw + sh) + 4 * q;
+    if (L <= 0) return;
+    var n = Math.max(8, Math.ceil(L / (cell * 0.6)));
+    if (hoverCells.length < n) hoverCells = new Int32Array(n);
+    var cx = ptr.x * vw, cy = ptr.y * vh, best = 1e18, bestK = 0;
+    var p = Math.min(1, (now - hover.t0) / 450); // trace-on over ~0.45 s
+    var last = -1;
+    for (var k = 0; k < n; k++) {
+      var d = L * k / n, g = 0;
+      while (g < 7 && d > segs[g]) { d -= segs[g]; g++; }
+      var px, py, a;
+      if (g === 0) { px = x0 + r + d; py = y0; }
+      else if (g === 2) { px = x1; py = y0 + r + d; }
+      else if (g === 4) { px = x1 - r - d; py = y1; }
+      else if (g === 6) { px = x0; py = y1 - r - d; }
+      else {
+        a = (g - 1) * Math.PI / 4 - Math.PI / 2 + (r > 0 ? d / r : 0);
+        var ccx = g === 1 || g === 3 ? x1 - r : x0 + r;
+        var ccy = g === 1 || g === 7 ? y0 + r : y1 - r;
+        px = ccx + Math.cos(a) * r; py = ccy + Math.sin(a) * r;
+      }
+      if (hover.s0 < 0) {
+        var dd = (px - cx) * (px - cx) + (py - cy) * (py - cy);
+        if (dd < best) { best = dd; bestK = k; }
+        continue;
+      }
+      var ds = Math.abs(k / n - hover.s0); if (ds > 0.5) ds = 1 - ds;
+      if (ds > p * 0.5) continue;
+      var sx = Math.round(px / vw * (simW - 1)), sy = Math.round(py / vh * (simH - 1));
+      if (sx < 1 || sy < 1 || sx > simW - 2 || sy > simH - 2) continue;
+      var ci = sy * simW + sx;
+      if (ci !== last) { hoverCells[hoverN++] = ci; last = ci; }
+    }
+    if (hover.s0 < 0) { hover.s0 = bestK / n; updateHoverCells(now); }
   }
 
   // ---- Render path (perf rewrite 2026-12) -------------------------------------
@@ -626,6 +689,7 @@
     if (!canMouse()) return;
     glow.tx = 0.88; glow.ty = 0.12;
     invertBlob = false;
+    hover.el = null; hoverN = 0;
   });
 
   // Flip mouse-blob polarity over clickable content
@@ -635,9 +699,14 @@
       nodes[i].addEventListener('pointerenter', function () {
         if (!canMouse()) return;
         invertBlob = true;
+        hover.el = this;
+        hover.r = parseFloat(getComputedStyle(this).borderTopLeftRadius) || 0;
+        hover.t0 = performance.now();
+        hover.s0 = -1;
       });
       nodes[i].addEventListener('pointerleave', function () {
         invertBlob = false;
+        if (hover.el === this) { hover.el = null; hoverN = 0; }
       });
     }
   }
@@ -659,6 +728,7 @@
     if (isDesktop()) {
       var time = (now - t0) * 0.001;
       stirField(time);
+      updateHoverCells(now);
       stepSim(4, time);
       paintFast(true);
     } else {
